@@ -20,7 +20,7 @@ def clean_and_preprocess_data(df):
     print(df.isnull().sum())
     
     # Estrategia para valores nulos
-    # Eliminar filas donde 'release_date' es nulo, ya que es crucial.
+    # Eliminar filas donde 'release_date' es nulo
     df.dropna(subset=['release_date'], inplace=True)
     
     # Imputar 'popularity' con la mediana
@@ -31,7 +31,7 @@ def clean_and_preprocess_data(df):
     print("\n--- 2. Ingeniería de Características: Creando 'edad_pelicula' ---")
     # Convertir 'release_date' a formato de fecha, los errores se convertirán en NaT (Not a Time)
     df['release_date'] = pd.to_datetime(df['release_date'], errors='coerce')
-    df.dropna(subset=['release_date'], inplace=True) # Eliminar filas si la conversión falló
+    df.dropna(subset=['release_date'], inplace=True) 
     
     current_year = datetime.now().year
     df['edad_pelicula'] = current_year - df['release_date'].dt.year

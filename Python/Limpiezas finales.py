@@ -9,16 +9,16 @@ Created on Thu Apr  9 16:45:42 2026
 import pandas as pd
 from pathlib import Path
 
-# Ajusta rutas si hace falta
+
 OUT_FULL = Path(r"C:/Users/alfon/OneDrive/Escritorio/CUARTO DE CARRERA/TFG/dataset_full_with_transforms.csv")
 OUT_LINEAR = Path(r"C:/Users/alfon/OneDrive/Escritorio/CUARTO DE CARRERA/TFG/dataset_for_linear.csv")
 SCALER_PARAMS_OUT = Path(r"C:/Users/alfon/OneDrive/Escritorio/CUARTO DE CARRERA/TFG/scaler_params_manual.csv")
 BACKUP_LINEAR = OUT_LINEAR.with_suffix('.backup.csv')
 
-# Cargar full
+
 df = pd.read_csv(OUT_FULL, encoding='utf-8-sig', low_memory=False)
 
-# 1) Imputar runtimeMinutes con la mediana (si existe y tiene NaNs)
+# 1) Imputar runtimeMinutes con la mediana 
 if 'runtimeMinutes' in df.columns:
     med_runtime = df['runtimeMinutes'].median(skipna=True)
     n_na = df['runtimeMinutes'].isna().sum()

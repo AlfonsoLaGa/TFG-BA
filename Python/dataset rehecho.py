@@ -13,7 +13,7 @@ from pathlib import Path
 from collections import Counter
 import re
 
-# ---------- AJUSTA ESTAS RUTAS ----------
+
 PATH_TITLE_BASICS    = Path(r"C:/Users/alfon/OneDrive/Escritorio/CUARTO DE CARRERA/TFG/title.basics.tsv")
 PATH_TITLE_RATINGS   = Path(r"C:/Users/alfon/OneDrive/Escritorio/CUARTO DE CARRERA/TFG/title.ratings.tsv")
 PATH_TITLE_CREW      = Path(r"C:/Users/alfon/OneDrive/Escritorio/CUARTO DE CARRERA/TFG/title.crew.tsv")
@@ -24,7 +24,7 @@ CURRENT_YEAR = 2025
 MIN_VOTES = 5000
 MIN_YEAR = 2000
 CHUNKSIZE = 200_000
-# ----------------------------------------
+
 
 def read_tsv_cols(path, usecols):
     return pd.read_csv(path, sep='\t', dtype=str, na_values=['\\N'], usecols=usecols, chunksize=CHUNKSIZE, low_memory=True)

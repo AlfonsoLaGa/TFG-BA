@@ -10,7 +10,7 @@ import pandas as pd
 import numpy as np
 from pathlib import Path
 
-# ---------- AJUSTA RUTAS Y PARÁMETROS ----------
+
 PATH_IN = Path(r"C:/Users/alfon/OneDrive/Escritorio/CUARTO DE CARRERA/TFG/dataset_final.csv")   # ajusta
 OUT_TREES = Path(r"C:/Users/alfon/OneDrive/Escritorio/CUARTO DE CARRERA/TFG/dataset_for_trees.csv")
 OUT_LINEAR = Path(r"C:/Users/alfon/OneDrive/Escritorio/CUARTO DE CARRERA/TFG/dataset_for_linear.csv")
@@ -20,7 +20,7 @@ CURRENT_YEAR = 2025
 AGE_FLOOR = 5   # floor para edad efectiva
 N_BINS = 5
 TOP_LANGS = 10  # top-N idiomas para one-hot
-# -------------------------------------------------
+
 
 df = pd.read_csv(PATH_IN, encoding='utf-8-sig', low_memory=False)
 
@@ -31,13 +31,13 @@ for c in num_cols:
     if c in df.columns:
         df[c] = pd.to_numeric(df[c], errors='coerce')
 
-# 2) edad_pelicula y edad_eff (recalcular si hace falta)
+# 2) edad_pelicula y edad_eff 
 df['startYear'] = pd.to_numeric(df.get('startYear'), errors='coerce')
 df['edad_pelicula'] = (CURRENT_YEAR - df['startYear']).where(df['startYear'].le(CURRENT_YEAR), np.nan)
 median_age = df['edad_pelicula'].median(skipna=True) if df['edad_pelicula'].notna().any() else AGE_FLOOR
 df['edad_eff'] = df['edad_pelicula'].fillna(median_age).clip(lower=AGE_FLOOR)
 
-# 3) Recalcular votes_per_year (usar numVotes crudo)
+# 3) Recalcular votes_per_year 
 df['numVotes'] = pd.to_numeric(df.get('numVotes'), errors='coerce').fillna(0)
 df['votes_per_year'] = df['numVotes'] / df['edad_eff']
 df['votes_per_year'] = df['votes_per_year'].fillna(0)
@@ -78,7 +78,7 @@ else:
     df['original_language'] = 'unk'
     df['lang_other'] = 1
 
-# 7) Preparar dataset para árboles (sin scaling)
+# 7) Preparar dataset para árboles 
 feat_common = [
     'tconst','title','startYear','runtimeMinutes','averageRating','numVotes','popularity',
     'edad_pelicula','edad_eff','n_directors','n_writers','n_actors_listed','is_adult','is_long'
@@ -90,7 +90,7 @@ tree_feats = feat_common + tree_add + [c for c in df.columns if c.startswith('ge
 tree_feats = [c for c in tree_feats if c in df.columns]
 df_trees = df[tree_feats].copy()
 
-# 8) Preparar dataset para lineales/NN: usar log10_* y escalar manualmente (sin sklearn)
+# 8) Preparar dataset para lineales/NN: usar log10_* y escalar manualmente 
 linear_feats = ['log10_numVotes','log10_popularity','log10_votes_per_year',
                 'n_directors','n_writers','n_actors_listed','runtimeMinutes','edad_pelicula','is_long']
 linear_feats = [c for c in linear_feats if c in df.columns]
@@ -127,7 +127,7 @@ df_trees.to_csv(OUT_TREES, index=False, encoding='utf-8-sig')
 df_linear.to_csv(OUT_LINEAR, index=False, encoding='utf-8-sig')
 df.to_csv(OUT_FULL, index=False, encoding='utf-8-sig')
 
-# 10) Reporte de columnas (qué originales quedan fuera)
+# 10) Reporte de columnas 
 orig_cols = set(pd.read_csv(PATH_IN, nrows=0).columns.tolist())
 all_new_cols = set(df.columns.tolist())
 

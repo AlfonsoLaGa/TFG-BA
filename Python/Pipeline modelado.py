@@ -18,7 +18,7 @@ import xgboost as xgb
 RNG = 42
 np.random.seed(RNG)
 
-# ---------- LOAD ----------
+
 lin = pd.read_csv('C:/Users/alfon/OneDrive/Escritorio/CUARTO DE CARRERA/TFG/dataset_for_linear.csv')
 lin = lin.rename(columns={lin.columns[-1]: lin.columns[-1].rstrip(';')})
 lin['lang_other'] = lin['lang_other'].astype(str).str.rstrip(';').astype(int)
@@ -28,33 +28,31 @@ assert (lin['tconst'].values == trees['tconst'].values).all()
 y = lin['averageRating'].values
 N = len(y)
 
-# ---------- COMMON SPLIT (same rows for both datasets) ----------
-# stratify on rating bins so train/test have comparable target distributions
+# ---------- COMMON SPLIT ---------
 ybin = pd.qcut(y, q=10, labels=False, duplicates='drop')
 idx = np.arange(N)
 tr_idx, te_idx = train_test_split(idx, test_size=0.20, random_state=RNG, stratify=ybin)
 print(f"N={N}  train={len(tr_idx)}  test={len(te_idx)}")
 
 # ---------- FEATURE SETS ----------
-# Linear: use the curated scaled/encoded columns as designed
+
 lin_feats = [c for c in lin.columns if c not in ('tconst','title','averageRating')]
 Xlin = lin[lin_feats].values
 
-# Trees: pick ONE version per concept (trees are invariant to monotonic transforms),
-# drop redundant clipped/rank/qbin variants and redundant age/year variants.
+
 drop_trees = {'tconst','title','averageRating','startYear','edad_eff',
               'numVotes_p95','rank_numVotes','numVotes_qbin',
               'popularity_p95','rank_popularity','popularity_qbin',
               'rank_votes_per_year','votes_per_year_qbin'}
 tree_feats = [c for c in trees.columns if c not in drop_trees]
-# impute the 2 runtime nulls with TRAIN median (no leakage)
+
 tr_runtime_median = np.nanmedian(trees['runtimeMinutes'].values[tr_idx])
 trees_imp = trees.copy()
 trees_imp['runtimeMinutes'] = trees_imp['runtimeMinutes'].fillna(tr_runtime_median)
 Xtree = trees_imp[tree_feats].values
 print(f"linear features: {len(lin_feats)} | tree features: {len(tree_feats)}")
 
-# exposure (post-release) variables -> for the pre-release sensitivity model
+
 exposure = {'numVotes','popularity','votes_per_year_p95'}
 prerel_feats = [c for c in tree_feats if c not in exposure]
 
@@ -124,8 +122,8 @@ results['rf']={'train':metrics(ytr,rf.predict(Xtree[tr_idx])),
     'test_ci':bootstrap_ci(yte,rf_pred_te)}
 print("rf done")
 
-# ================= 3. XGBOOST (trees dataset) with tuning + early stopping =================
-# inner validation split for early stopping
+# ================= 3. XGBOOST  con tuning + early stopping =================
+
 tr2,val = train_test_split(np.arange(len(tr_idx)),test_size=0.15,random_state=RNG)
 Xtr_x=Xtree[tr_idx]; 
 param_dist={'n_estimators':[300,500,800,1200],
@@ -144,7 +142,7 @@ search.fit(Xtr_x,ytr)
 best_params=search.best_params_
 print("xgb best params:",best_params)
 
-# refit best with early stopping on validation
+
 xgb_final=xgb.XGBRegressor(objective='reg:squarederror',tree_method='hist',
                            random_state=RNG,n_jobs=-1,early_stopping_rounds=50,
                            **best_params)
@@ -152,7 +150,7 @@ xgb_final.fit(Xtr_x[tr2],ytr[tr2],eval_set=[(Xtr_x[val],ytr[val])],verbose=False
 best_iter=int(xgb_final.best_iteration)
 xgb_pred_te=xgb_final.predict(Xtree[te_idx])
 xgb_pred_tr=xgb_final.predict(Xtr_x)
-# clean CV estimator (best params, fixed n_estimators=best_iter, no early stop)
+
 cv_xgb=xgb.XGBRegressor(objective='reg:squarederror',tree_method='hist',random_state=RNG,
         n_jobs=-1,**{**best_params,'n_estimators':max(best_iter,50)})
 results['xgb']={'best_params':{k:(int(v) if isinstance(v,(np.integer,)) else v) for k,v in best_params.items()},
@@ -161,19 +159,19 @@ results['xgb']={'best_params':{k:(int(v) if isinstance(v,(np.integer,)) else v) 
     'cv':cv_metrics(cv_xgb,Xtr_x,ytr),
     'test':metrics(yte,xgb_pred_te),
     'test_ci':bootstrap_ci(yte,xgb_pred_te)}
-# importances (gain)
+
 booster_imp=xgb_final.get_booster().get_score(importance_type='gain')
 gain={tree_feats[int(k[1:])]:float(v) for k,v in booster_imp.items()}
 gain_sorted=sorted(gain.items(),key=lambda t:-t[1])
 results['xgb']['gain_importance']=gain_sorted
-# permutation importance on test (more reliable)
+
 perm=permutation_importance(xgb_final,Xtree[te_idx],yte,n_repeats=10,random_state=RNG,n_jobs=-1,scoring='neg_mean_absolute_error')
 perm_sorted=sorted([(tree_feats[i],float(perm.importances_mean[i]),float(perm.importances_std[i]))
                     for i in range(len(tree_feats))],key=lambda t:-t[1])
 results['xgb']['perm_importance']=perm_sorted
 print("xgb done best_iter=",best_iter)
 
-# ================= 4. PRE-RELEASE SENSITIVITY MODEL (no exposure vars) =================
+# ================= 4. PRE-RELEASE SENSITIVITY MODEL  =================
 Xpre=trees_imp[prerel_feats].values
 xgb_pre=xgb.XGBRegressor(objective='reg:squarederror',tree_method='hist',random_state=RNG,
         n_jobs=-1,**{**best_params,'n_estimators':max(best_iter,50)})
@@ -183,7 +181,7 @@ results['xgb_prerelease']={'features':prerel_feats,'test':metrics(yte,pre_pred),
     'test_ci':bootstrap_ci(yte,pre_pred)}
 print("prerelease done")
 
-# save arrays needed for plots
+
 np.savez('C:/Users/alfon/OneDrive/Escritorio/CUARTO DE CARRERA/TFG',
     yte=yte, ytr=ytr,
     ridge_pred_te=ridge_pred_te, ridge_pred_tr=ridge_pred_tr,

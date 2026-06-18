@@ -10,29 +10,25 @@ import json
 import pandas as pd
 from pathlib import Path
 
-# --- CONFIGURACIÓN DE RUTAS ---
+
 ORIGINAL_CSV_PATH = r"C:\Users\alfon\OneDrive\Escritorio\CUARTO DE CARRERA\TFG\etl_output\dataset_cleaned.csv"
 JSON_DIR_PATH = r"C:\Users\alfon\OneDrive\Escritorio\CUARTO DE CARRERA\TFG\tmdb_out"
 FINAL_CSV_PATH = r"C:\Users\alfon\OneDrive\Escritorio\CUARTO DE CARRERA\TFG\dataset_enriquecido.csv"
-# -----------------------------
+
 
 def main():
-    """
-    Combina el CSV original con los datos de TMDb de forma eficiente,
-    ideal para directorios con muchos archivos.
-    """
+   
     json_dir = Path(JSON_DIR_PATH)
     
     if not json_dir.is_dir():
         print(f"Error: El directorio especificado no existe: {json_dir}")
         return
 
-    # 1. Usar un iterador (iterdir) en lugar de glob para ser más eficiente
+    # 1. Usar un iterador  en lugar de glob para ser más eficiente
     print(f"Buscando y procesando archivos en: {json_dir}")
     tmdb_data = []
     
-    # Obtenemos una lista de todos los archivos para poder mostrar el progreso
-    # Esto puede tardar un poco, pero es solo para la UI.
+   
     all_files_in_dir = list(json_dir.iterdir())
     summary_files = [f for f in all_files_in_dir if f.name.startswith("tmdb_summary_") and f.name.endswith(".json")]
     total_files = len(summary_files)
@@ -44,7 +40,7 @@ def main():
     print(f"Se encontraron {total_files} archivos JSON de resumen. Procesando...")
 
     for i, file_path in enumerate(summary_files):
-        # Imprimir progreso para saber que no está bloqueado
+        
         print(f"Procesando archivo {i + 1}/{total_files}: {file_path.name}", end='\r')
         
         with open(file_path, 'r', encoding='utf-8') as f:

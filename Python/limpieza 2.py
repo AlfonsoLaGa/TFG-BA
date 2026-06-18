@@ -8,15 +8,13 @@ Created on Thu Mar 26 18:40:33 2026
 import pandas as pd
 from datetime import datetime
 
-# --- CONFIGURACIÓN DE RUTAS ---
+
 ENRIQUECIDO_CSV_PATH = r"C:\Users\alfon\OneDrive\Escritorio\CUARTO DE CARRERA\TFG\dataset_enriquecido.csv"
 FINAL_CSV_PATH = r"C:\Users\alfon\OneDrive\Escritorio\CUARTO DE CARRERA\TFG\dataset_TFG.csv"
-# -----------------------------
+
 
 def clean_and_preprocess_data(df):
-    """
-    Realiza la limpieza y preprocesamiento de datos, conservando el 'tconst' para identificación.
-    """
+    
     print("--- 1. Limpieza y Preprocesamiento ---")
     
     # Nos aseguramos de que tconst no tenga nulos al principio
@@ -39,9 +37,7 @@ def clean_and_preprocess_data(df):
     df = pd.concat([df, lang_dummies], axis=1)
 
     print("\n--- 2. Selección Final de Columnas ---")
-    
-    # ===== CAMBIO CLAVE AQUÍ =====
-    # Añadimos 'tconst' a la lista de columnas a mantener.
+
     identificador = 'tconst'
     target = 'averageRating'
     
@@ -56,7 +52,7 @@ def clean_and_preprocess_data(df):
     # Creamos la lista final de columnas, incluyendo el identificador
     final_columns = [identificador, target] + features_to_keep + genre_columns + lang_columns
     
-    final_df = df[final_columns].copy() # Usamos .copy() para evitar warnings
+    final_df = df[final_columns].copy() 
     
     if 'is_adult' in final_df.columns:
         final_df.loc[:, 'is_adult'] = final_df['is_adult'].astype(int)

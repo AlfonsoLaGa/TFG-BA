@@ -8,7 +8,7 @@ Created on Thu Apr  9 16:35:43 2026
 import pandas as pd
 from pathlib import Path
 
-# Ajusta rutas si hace falta
+
 OUT_TREES = Path(r"C:/Users/alfon/OneDrive/Escritorio/CUARTO DE CARRERA/TFG/dataset_for_trees.csv")
 OUT_LINEAR = Path(r"C:/Users/alfon/OneDrive/Escritorio/CUARTO DE CARRERA/TFG/dataset_for_linear.csv")
 OUT_FULL = Path(r"C:/Users/alfon/OneDrive/Escritorio/CUARTO DE CARRERA/TFG/dataset_full_with_transforms.csv")
@@ -113,8 +113,7 @@ for c in ['startYear','runtimeMinutes','n_directors','n_writers','n_actors_liste
         print(c, "dtype:", df_full[c].dtype, "NaNs:", df_full[c].isna().sum())
 print()
 
-# 11) Opcional: ver primeras filas problemáticas si algo falla
-# Ejemplo: si hay filas con suma lang_* != 1, mostrar primeras 5
+
 if lang_cols:
     bad_lang_idx = df_full[df_full[lang_cols].sum(axis=1) != 1].head(5)
     if not bad_lang_idx.empty:
